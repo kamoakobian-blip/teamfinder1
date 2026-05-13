@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Team Finder</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; padding: 0; background: #f5f5f5; }
+        header { background: #2c3e50; color: white; padding: 1rem; }
+        header a { color: white; text-decoration: none; margin-right: 1rem; }
+        .container { max-width: 1200px; margin: 2rem auto; padding: 0 1rem; }
+        .card { background: white; border-radius: 8px; padding: 1rem; margin-bottom: 1rem; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .btn { display: inline-block; background: #3498db; color: white; padding: 0.5rem 1rem; border-radius: 4px; text-decoration: none; }
+        .favorite-btn { background: none; border: none; font-size: 1.5rem; cursor: pointer; }
+        .project-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1rem; }
+        .pagination { margin-top: 2rem; text-align: center; }
+        .filter-bar { margin-bottom: 1rem; }
+        .filter-bar a { margin-right: 1rem; background: #ecf0f1; padding: 0.3rem 0.8rem; border-radius: 4px; text-decoration: none; color: #2c3e50; }
+    </style>
+</head>
+<body>
+    <header>
+        <a href="/">Главная</a>
+        {% if user.is_authenticated %}
+            <a href="{% url 'favorites:list' %}">Избранное</a>
+            <a href="{% url 'users:list' %}">Пользователи</a>
+            <a href="{% url 'projects:create' %}">Создать проект</a>
+            <a href="/admin/">Админка</a>
+            <span style="float: right;">Привет, {{ user.username }}!</span>
+        {% else %}
+            <a href="/admin/login/">Вход</a>
+        {% endif %}
+    </header>
+    <div class="container">
+        {% block content %}{% endblock %}
+    </div>
+    <script>
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+        function addFavorite(projectId, btn) {
+            fetch(`/favorites/add/${projectId}/`, {
+                method: 'POST',
+                headers: { 'X-CSRFToken': getCookie('csrftoken') }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'added') {
+                    btn.textContent = '❤️';
+                }
+            });
+        }
+        function removeFavorite(projectId, btn) {
+            fetch(`/favorites/remove/${projectId}/`, {
+                method: 'POST',
+                headers: { 'X-CSRFToken': getCookie('csrftoken') }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'removed') {
+                    btn.textContent = '🤍';
+                }
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h1>Проекты</h1>
+
+{% if user.is_authenticated %}
+    <div class="filter-bar">
+        <a href="{% url 'users:list' %}">Все пользователи</a>
+        <a href="{% url 'users:filter' 'favorite_authors' %}">Авторы избранных проектов</a>
+        <a href="{% url 'users:filter' 'participating_authors' %}">Авторы проектов, где я участвую</a>
+        <a href="{% url 'users:filter' 'my_fans' %}">Кому нравятся мои проекты</a>
+        <a href="{% url 'users:filter' 'my_participants' %}">Участники моих проектов</a>
+    </div>
+{% endif %}
+
+<div class="project-grid">
+    {% for project in projects %}
+        <div class="card">
+            <h3><a href="{% url 'projects:detail' project.pk %}">{{ project.title }}</a></h3>
+            <p>Автор: <a href="{% url 'users:detail' project.author.pk %}">{{ project.author.get_full_name|default:project.author.username }}</a></p>
+            <p>{{ project.description|truncatewords:30 }}</p>
+            <p>Дата: {{ project.created_at|date:"d.m.Y" }}</p>
+            <p>Статус: {{ project.get_status_display }}</p>
+            {% if user.is_authenticated and user != project.author %}
+                {% if user in project.favorited_by.all %}
+                    <button class="favorite-btn" onclick="removeFavorite({{ project.id }}, this)">❤️</button>
+                {% else %}
+                    <button class="favorite-btn" onclick="addFavorite({{ project.id }}, this)">🤍</button>
+                {% endif %}
+            {% endif %}
+        </div>
+    {% empty %}
+        <p>Нет проектов. Создайте первый проект через <a href="/admin/">админку</a>.</p>
+    {% endfor %}
+</div>
+
+<div class="pagination">
+    {% if page_obj.has_previous %}
+        <a href="?page=1">&laquo; Первая</a>
+        <a href="?page={{ page_obj.previous_page_number }}">Назад</a>
+    {% endif %}
+    <span>Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}">Вперёд</a>
+        <a href="?page={{ page_obj.paginator.num_pages }}">Последняя &raquo;</a>
+    {% endif %}
+</div>
+{% endblock %}

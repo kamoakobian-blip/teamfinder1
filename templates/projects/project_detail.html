@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="card">
+    <h1>{{ project.title }}</h1>
+    <p><strong>Автор:</strong> <a href="{% url 'users:detail' project.author.pk %}">{{ project.author.get_full_name|default:project.author.username }}</a></p>
+    <p><strong>Дата создания:</strong> {{ project.created_at|date:"d.m.Y H:i" }}</p>
+    <p><strong>Статус:</strong> {{ project.get_status_display }}</p>
+    <p><strong>Описание:</strong></p>
+    <p>{{ project.description|linebreaks }}</p>
+    
+    {% if user.is_authenticated and user != project.author %}
+        <form method="post" action="{% url 'favorites:add' project.id %}" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit" class="btn">❤️ В избранное</button>
+        </form>
+    {% endif %}
+    
+    {% if user == project.author %}
+        <a href="{% url 'projects:edit' project.pk %}" class="btn">Редактировать</a>
+        <a href="{% url 'projects:delete' project.pk %}" class="btn btn-danger">Удалить</a>
+    {% endif %}
+    
+    <a href="/" class="btn">На главную</a>
+</div>
+{% endblock %}

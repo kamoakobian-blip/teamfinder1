@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h1>Пользователи</h1>
+
+<div class="project-grid">
+    {% for u in users %}
+        <div class="card">
+            <h3><a href="{% url 'users:detail' u.pk %}">{{ u.get_full_name|default:u.username }}</a></h3>
+            <p><strong>Имя пользователя:</strong> {{ u.username }}</p>
+            <p><strong>Email:</strong> {{ u.email }}</p>
+            <p><strong>Проектов создано:</strong> {{ u.projects.count }}</p>
+        </div>
+    {% empty %}
+        <p>Нет пользователей.</p>
+    {% endfor %}
+</div>
+
+<div class="pagination">
+    {% if page_obj.has_previous %}
+        <a href="?page=1">&laquo; Первая</a>
+        <a href="?page={{ page_obj.previous_page_number }}">Назад</a>
+    {% endif %}
+    <span>Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}">Вперёд</a>
+        <a href="?page={{ page_obj.paginator.num_pages }}">Последняя &raquo;</a>
+    {% endif %}
+</div>
+{% endblock %}

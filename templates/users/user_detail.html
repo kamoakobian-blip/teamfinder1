@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="card">
+    <h2>{{ object.get_full_name|default:object.username }}</h2>
+    <p><strong>Имя пользователя:</strong> {{ object.username }}</p>
+    <p><strong>Email:</strong> {{ object.email }}</p>
+    <p><strong>О себе:</strong> {{ object.bio|default:"Не указано" }}</p>
+    <p><strong>Телефон:</strong> {{ object.phone|default:"Не указан" }}</p>
+    <p><strong>GitHub:</strong> {% if object.github %}<a href="{{ object.github }}">{{ object.github }}</a>{% else %}Не указан{% endif %}</p>
+    
+    <h3>Проекты пользователя</h3>
+    <div class="project-grid">
+        {% for project in object.projects.all %}
+            <div class="card">
+                <h4><a href="{% url 'projects:detail' project.pk %}">{{ project.title }}</a></h4>
+                <p>{{ project.description|truncatewords:20 }}</p>
+                <p>Статус: {{ project.get_status_display }}</p>
+            </div>
+        {% empty %}
+            <p>Пользователь ещё не создал проектов.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h1>Избранные проекты</h1>
+
+<div class="project-grid">
+    {% for fav in favorites %}
+        <div class="card">
+            <h3><a href="{% url 'projects:detail' fav.project.pk %}">{{ fav.project.title }}</a></h3>
+            <p>Автор: <a href="{% url 'users:detail' fav.project.author.pk %}">{{ fav.project.author.get_full_name|default:fav.project.author.username }}</a></p>
+            <p>{{ fav.project.description|truncatewords:30 }}</p>
+            <p>Дата: {{ fav.project.created_at|date:"d.m.Y" }}</p>
+            <form method="post" action="{% url 'favorites:remove' fav.project.id %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger">Удалить из избранного</button>
+            </form>
+        </div>
+    {% empty %}
+        <p>У вас пока нет избранных проектов. Добавьте их на главной странице.</p>
+    {% endfor %}
+</div>
+{% endblock %}
